@@ -402,3 +402,99 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Stretch features: toolbar, map, near-me, bookmarks ---- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 18px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.near-me {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+.geo-error {
+  color: var(--red-600);
+  font-size: 0.88rem;
+}
+
+/* Leaflet map */
+.map-wrap {
+  margin-top: 4px;
+}
+
+.map {
+  height: 520px;
+  width: 100%;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 0;
+}
+
+/* Blue dot marking the user's own location */
+.user-location-dot {
+  background: #2563eb;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.4);
+}
+
+/* Bookmark star on cards */
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bookmark-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--gray-300);
+  padding: 2px 4px;
+  transition: color 0.15s ease, transform 0.1s ease;
+}
+
+.bookmark-btn:hover {
+  transform: scale(1.15);
+  color: var(--green-600);
+}
+
+.bookmark-btn.is-saved {
+  color: #f59e0b;
+}
+
+.card .meta.distance {
+  color: var(--green-700);
+  font-weight: 600;
+}
+
+/* Text button used for the login/signup toggle */
+.linklike {
+  background: none;
+  border: none;
+  color: var(--green-700);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+}

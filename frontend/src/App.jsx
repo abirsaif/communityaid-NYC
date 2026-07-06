@@ -4,6 +4,8 @@ import BrowsePage from './pages/BrowsePage.jsx'
 import DetailPage from './pages/DetailPage.jsx'
 import SubmitPage from './pages/SubmitPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
+import AccountPage from './pages/AccountPage.jsx'
+import SavedPage from './pages/SavedPage.jsx'
 
 export default function App() {
   return (
@@ -15,6 +17,8 @@ export default function App() {
           <Route path="/resources/:id" element={<DetailPage />} />
           <Route path="/submit" element={<SubmitPage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/saved" element={<SavedPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

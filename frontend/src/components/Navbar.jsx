@@ -1,6 +1,8 @@
 import { NavLink, Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext.jsx'
 
 export default function Navbar() {
+  const { user } = useAuth()
   return (
     <header className="navbar">
       <div className="container">
@@ -13,7 +15,9 @@ export default function Navbar() {
             Browse
           </NavLink>
           <NavLink to="/submit">Submit a Resource</NavLink>
+          <NavLink to="/saved">Saved</NavLink>
           <NavLink to="/admin">Admin</NavLink>
+          <NavLink to="/account">{user ? user.username : 'Sign in'}</NavLink>
         </nav>
       </div>
     </header>

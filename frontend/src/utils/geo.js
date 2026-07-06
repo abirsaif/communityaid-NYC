@@ -1,0 +1,48 @@
+// Geospatial helpers for the "near me" and smart-ranking features.
+
+const EARTH_RADIUS_MI = 3958.8 // miles
+
+function toRad(deg) {
+  return (deg * Math.PI) / 180
+}
+
+/**
+ * Great-circle distance between two lat/lng points, in miles, using the
+ * haversine formula. Returns null if either point is missing coordinates.
+ */
+export function distanceMiles(lat1, lng1, lat2, lng2) {
+  if ([lat1, lng1, lat2, lng2].some((v) => typeof v !== 'number')) return null
+  const dLat = toRad(lat2 - lat1)
+  const dLng = toRad(lng2 - lng1)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  return EARTH_RADIUS_MI * c
+}
+
+/** Format a distance in miles for display, e.g. "0.4 mi" or "2.3 mi". */
+export function formatMiles(mi) {
+  if (mi == null) return ''
+  if (mi < 0.1) return '< 0.1 mi'
+  return `${mi.toFixed(1)} mi`
+}
+
+/**
+ * Return a new array of resources sorted nearest-first relative to `origin`
+ * ({lat, lng}), annotating each with a `_distance` field (miles). Resources
+ * without coordinates sort to the end.
+ */
+export function rankByDistance(resources, origin) {
+  if (!origin) return resources
+  return resources
+    .map((r) => ({
+      ...r,
+      _distance: distanceMiles(origin.lat, origin.lng, r.latitude, r.longitude),
+    }))
+    .sort((a, b) => {
+      if (a._distance == null) return 1
+      if (b._distance == null) return -1
+      return a._distance - b._distance
+    })
+}

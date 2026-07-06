@@ -79,6 +79,46 @@ export function rejectResource(id, creds) {
   }).then(asJson)
 }
 
+// ---- User accounts + bookmarks (HTTP Basic auth, same pattern as admin) ----
+
+export function userSignup({ username, password }) {
+  return fetch(`${BASE}/auth/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  }).then(asJson)
+}
+
+export function userLogin(creds) {
+  return fetch(`${BASE}/auth/login`, { headers: authHeader(creds) }).then(asJson)
+}
+
+// Returns an array of bookmarked resource IDs for the signed-in user.
+export function listBookmarks(creds) {
+  return fetch(`${BASE}/bookmarks`, { headers: authHeader(creds) }).then(asJson)
+}
+
+// Returns the full resource objects the user has bookmarked (for the Saved page).
+export function listBookmarkedResources(creds) {
+  return fetch(`${BASE}/bookmarks/resources`, { headers: authHeader(creds) }).then(
+    asJson
+  )
+}
+
+export function addBookmark(resourceId, creds) {
+  return fetch(`${BASE}/bookmarks/${resourceId}`, {
+    method: 'PUT',
+    headers: authHeader(creds),
+  }).then(asJson)
+}
+
+export function removeBookmark(resourceId, creds) {
+  return fetch(`${BASE}/bookmarks/${resourceId}`, {
+    method: 'DELETE',
+    headers: authHeader(creds),
+  }).then(asJson)
+}
+
 // Shared constant: NYC's five boroughs, used by filters and the submit form.
 export const BOROUGHS = ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island']
 

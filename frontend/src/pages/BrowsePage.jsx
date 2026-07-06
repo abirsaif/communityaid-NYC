@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { listResources, getCategories, BOROUGHS } from '../api.js'
 import ResourceCard from '../components/ResourceCard.jsx'
+import MapView from '../components/MapView.jsx'
+import { rankByDistance } from '../utils/geo.js'
 
 export default function BrowsePage() {
   const [categories, setCategories] = useState([])
@@ -8,6 +10,17 @@ export default function BrowsePage() {
   const [resources, setResources] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+
+  // Stretch features: view mode, the user's location, and geolocation status.
+  // Initial view can be set via "?view=map" so a map link is shareable.
+  const [view, setView] = useState(
+    () =>
+      new URLSearchParams(window.location.search).get('view') === 'map'
+        ? 'map'
+        : 'list'
+  ) // 'list' | 'map'
+  const [userLocation, setUserLocation] = useState(null) // { lat, lng }
+  const [geoStatus, setGeoStatus] = useState(null) // null | 'locating' | 'error'
 
   // Load the category list once for the dropdown.
   useEffect(() => {
@@ -38,7 +51,33 @@ export default function BrowsePage() {
     setFilters({ category: '', borough: '', zip: '' })
   }
 
+  // "Near me": ask the browser for the user's location, then rank by distance.
+  function findNearMe() {
+    if (!navigator.geolocation) {
+      setGeoStatus('error')
+      return
+    }
+    setGeoStatus('locating')
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        setGeoStatus(null)
+      },
+      () => setGeoStatus('error'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    )
+  }
+
+  function clearNearMe() {
+    setUserLocation(null)
+    setGeoStatus(null)
+  }
+
   const hasFilters = filters.category || filters.borough || filters.zip.trim()
+
+  // Smart ranking: when we know where the user is, sort nearest-first and
+  // annotate each resource with its distance.
+  const ranked = rankByDistance(resources, userLocation)
 
   return (
     <div>
@@ -107,6 +146,47 @@ export default function BrowsePage() {
         </div>
       </section>
 
+      <section className="toolbar">
+        <div className="view-toggle">
+          <button
+            className={`btn btn-sm ${view === 'list' ? 'btn-primary' : 'btn-outline'}`}
+            onClick={() => setView('list')}
+          >
+            List
+          </button>
+          <button
+            className={`btn btn-sm ${view === 'map' ? 'btn-primary' : 'btn-outline'}`}
+            onClick={() => setView('map')}
+          >
+            Map
+          </button>
+        </div>
+
+        <div className="near-me">
+          {userLocation ? (
+            <button className="btn btn-sm btn-outline" onClick={clearNearMe}>
+              ✕ Clear “near me”
+            </button>
+          ) : (
+            <button
+              className="btn btn-sm btn-primary"
+              onClick={findNearMe}
+              disabled={geoStatus === 'locating'}
+            >
+              📍 {geoStatus === 'locating' ? 'Locating…' : 'Near me'}
+            </button>
+          )}
+          {geoStatus === 'error' && (
+            <span className="geo-error">Couldn’t get your location.</span>
+          )}
+          {userLocation && (
+            <span className="results-meta" style={{ marginLeft: 8 }}>
+              Sorted nearest first
+            </span>
+          )}
+        </div>
+      </section>
+
       {loading ? (
         <div className="loading">Loading resources…</div>
       ) : error ? (
@@ -114,19 +194,21 @@ export default function BrowsePage() {
           <h2>Something went wrong</h2>
           <p>{error}</p>
         </div>
-      ) : resources.length === 0 ? (
+      ) : ranked.length === 0 ? (
         <div className="empty">
           <h2>No resources match your filters</h2>
           <p>Try removing a filter or searching a different ZIP code.</p>
         </div>
+      ) : view === 'map' ? (
+        <MapView resources={ranked} userLocation={userLocation} />
       ) : (
         <>
           <p className="results-meta">
-            Showing {resources.length} resource{resources.length === 1 ? '' : 's'}
+            Showing {ranked.length} resource{ranked.length === 1 ? '' : 's'}
             {hasFilters ? ' matching your filters' : ''}
           </p>
           <div className="card-grid">
-            {resources.map((r) => (
+            {ranked.map((r) => (
               <ResourceCard key={r.id} resource={r} />
             ))}
           </div>
